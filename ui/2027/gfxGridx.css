@@ -184,28 +184,28 @@ Extracted these changes to a separate file (could've appended to common but that
 	background-image:url("https://trivedienterprisesinc.github.io/img/label_remove.png");
 }
 .gridxCreateIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/grid_add.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/grid_add.png");
 }
 .gridxEditIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/grid_edit.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/grid_edit.png");
 }
 .gridxQEditIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/done_all.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/done_all.png");
 }
 .gridxDeleteIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/delete.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/delete.png");
 }
 .gridxExpandAllIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/unfold_more.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/unfold_more.png");
 }
 .gridxCollapseAllIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/unfold_less.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/unfold_less.png");
 }
 .gridxRTLIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/format_textdirection_r_to_l.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/format_textdirection_r_to_l.png");
 }
 .gridxLTRIcon{
-	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/format_textdirection_l_to_r.png");
+	background-image:url("https://trivedienterprisesinc.github.io/img/format_textdirection_l_to_r.png");
 }
 
 /*    *     *     end Gridx styling updates 4 gfx     *    *     *     /
