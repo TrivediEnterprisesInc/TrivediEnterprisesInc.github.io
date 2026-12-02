@@ -1,0 +1,333 @@
+Updates to files in this dir apres Dec01 2026:
+= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+Prompt Dec01_26: ActionButtons
+
+Please output your answer(s) in HTML format (not markdown).
+
+I am continuing prior conversations with you about a UI Redesign for my app.  This <a href='https://trivedienterprisesinc.github.io/ui/2026/index.html'>page</a> links to all the documents generated so far, they should provide all the context required.
+
+Recently we generated (together) the ButtonLab styling files which are applied to the latest test page (here: https://trivedienterprisesinc.github.io/ui/2027/)  
+
+As you can see, the test page now also has the grid in a web component which is what we eventually intend to give dev users.  I have a couple of other changes (e.g. ActionBar becomes white and taller) which I have yet to apply.
+
+Before we proceed with the next phase/component, there are a couple of changes that didn't take in the 1st iteration:
+
+1) The ActionButtons are not being styled like the other buttons (they have no border and have a blue instead of white bkgrnd)  Pls see this: https://i.ibb.co/HDWJ2z1Q/Action-Buttons.png for a screenshot.
+I suspect this really only requires CSS classes being applied to ActionButtons.
+
+Please notice that in the screenshot, the Filter button (row below ActionBar) DOES show the correct button formatting: White bkgrnd/correct hover color etc.
+Maybe that helps?
+
+2) Oria (gridx dev) offers a Grid FilterBar, which is currently used in our demo.  Our intention is to move the FilterButton to the regular ActionBar.
+There is an additional feature of the FilterBar, viz.: ONCE a user assigns one/more filters, the text "No Filter Applied" (see above screenshot) turns into "XXX of YYY records shown", as in this screenshot: https://i.ibb.co/ZpJcJ4cJ/Filter-Bar.png
+
+What I wld like is to (for FilterBtn hover)
+- show a "No Filter Applied" tooltip as default
+- if/when user assigns filter(s) add the "XXX of YYY recs shown" msg as a ToolTip for the button.
+- additionally show the presence of a current filter by highlighting the button in 'Selected' state (ie darkBlue border)
+It seems that this would work on an event-driven logic.  Do you agree?
+
+Could you provide the changes required for the two requests above for me to patch the existing files with?
+
+Dojo Tooltips can be updated via a GetContent() function (see dojo docs here: https://dojotoolkit.org/reference-guide/1.10/dijit/Tooltip.html#attaching-to-multiple-nodes) So we can provide a default init msg and subsequently update via a variable.
+
+Here is a zip file with all referred files for ref, do let me know if you nd anything else.  Thx in advance.
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+Reply:
+I agree with your proposed event-driven approach for the FilterButton. In fact, I think it is the right way to handle this: the button should reflect the current filter state, while the tooltip should always provide the user with the most useful information about that state.
+
+I've inspected the ZIP, including `gfx-grid.js`, `gfx-grid.css`, `gfxGridx.css`, `ui-button.css`, `ui-button-tokens.css`, and `index.html`.
+
+There is one important distinction in the supplied files: the current prototype creates its ActionBar buttons using `dijit.Toolbar` and `dijit.form.Button`. The GridX FilterBar is enabled as a module, but the supplied prototype does not yet contain the code that moves its FilterButton into the Toolbar. I'll keep the recommendations compatible with that architecture rather than assume the move has already been implemented.
+
+## **1. ActionButtons: bring them into the Button styling**
+
+Your observation about the Filter button is useful. The existing CSS has a special rule for `.gridxFilterBar .dijitButton .dijitButtonNode`, while the general Button rules are intended to style all Claro buttons.
+
+The ActionButtons should not need a completely separate visual design. They should use the same regular Button treatment as the Filter button.
+
+I would make two changes:
+
+1. Give the ActionBar buttons an explicit CSS class when creating them.
+2. Add a scoped CSS rule for that class, ensuring that it takes precedence over the legacy GridX/Claro styling.
+
+This is preferable to changing the appearance of every `.dijitButton` globally.
+
+## **2. FilterButton: tooltip and selected state**
+
+I suggest treating these as three distinct states:
+
+**No filter**
+
+Default
+
+Filter
+
+White background, normal border
+
+Tooltip: No Filter Applied
+
+**Filter applied**
+
+Filter
+
+Dark-blue selected border
+
+Tooltip: 125 of 500 records shown (illustrative)
+
+I would not change the background to blue when a filter is active. The dark-blue border alone is a sufficiently clear persistent indicator, and it won't conflict with the existing hover treatment.
+
+### **2.1 CSS additions**
+
+Add the following to the end of `ui-button.css`:
+
+```
+
+/* ---------------------------------------------------------
+   GridX ActionBar buttons
+   --------------------------------------------------------- */
+
+.claro .gfx-action-button .dijitButtonNode {
+    background: #ffffff;
+    background-image: none;
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-button-radius);
+    box-shadow: none;
+    color: var(--ui-button-text);
+}
+
+.claro .gfx-action-button.dijitButtonHover .dijitButtonNode {
+    background: var(--ui-color-surface-hover);
+    background-image: none;
+    border-color: var(--ui-color-border);
+}
+
+/* Filter button: persistent selected state */
+.claro .gfx-filter-button.is-filtered .dijitButtonNode {
+    background: #ffffff;
+    background-image: none;
+    border: 2px solid #173f73;
+    box-shadow: none;
+}
+
+.claro .gfx-filter-button.is-filtered.dijitButtonHover .dijitButtonNode {
+    background: var(--ui-color-surface-hover);
+    background-image: none;
+    border-color: #173f73;
+}
+
+```
+
+The classes have separate responsibilities:
+
+- `gfx-action-button`: standard ActionBar appearance.
+- `gfx-filter-button`: identifies the FilterButton.
+- `is-filtered`: indicates an active filter.
+
+This also means we can change the selected color later without touching the event-handling code.
+
+### **2.2 JavaScript changes**
+
+There are two parts here: identifying the FilterButton and keeping its state synchronized.
+
+**A. Add a class to your ActionButtons**
+
+In `gfx-grid.js`, find your existing `addButton` function:
+
+```
+
+const addButton = (label, iconClass, handler, disabled) => {
+    const b = new Button({
+        label,
+        iconClass,
+        onClick: handler,
+        disabled: !!disabled
+    });
+
+    // Explicitly identify buttons in the ActionBar
+    b.domNode.classList.add('gfx-action-button');
+
+    toolbar.addChild(b);
+    return b;
+};
+
+```
+
+This replaces the existing function; no changes to the individual Create, Edit, Delete, Expand All or Collapse All calls are necessary.
+
+**B. Synchronize the FilterButton**
+
+For the current GridX FilterBar, there is already a useful source of information: `.gridxFilterBarStatus`.
+
+Your `gfxGridx.css` contains styling for that element, and GridX uses it to display the filter status. Rather than independently calculating the number of records, I recommend reusing its displayed message.
+
+That avoids having two separate implementations of the same count logic.
+
+The following is a practical integration approach using a `MutationObserver`. It detects changes to the FilterBar status and updates the FilterButton accordingly.
+
+First, add `dojo/query!css2` to your AMD dependencies:
+
+```
+
+'dojo/query!css2',
+
+```
+
+You don't need to use the returned query function; loading the plugin makes delegated Tooltip selectors available.
+
+Then, after `this._grid.startup();`, add:
+
+```
+
+// ---------------------------------------------------------
+// FilterButton state and dynamic tooltip
+// ---------------------------------------------------------
+
+const filterButtonNode =
+    this._grid.domNode.querySelector(
+        '.gridxFilterBar .dijitButton'
+    );
+
+if (filterButtonNode) {
+
+    filterButtonNode.classList.add('gfx-filter-button');
+
+    const updateFilterButton = () => {
+        const statusNode =
+            this._grid.domNode.querySelector(
+                '.gridxFilterBarStatus'
+            );
+
+        const statusText = statusNode
+            ? statusNode.textContent.trim()
+            : 'No Filter Applied';
+
+        const filtered =
+            statusText !== '' &&
+            !/No Filter Applied/i.test(statusText);
+
+        // Save the current tooltip text on the button.
+        filterButtonNode.setAttribute(
+            'data-tooltip',
+            statusText || 'No Filter Applied'
+        );
+
+        // Update persistent selected state.
+        filterButtonNode.classList.toggle(
+            'is-filtered',
+            filtered
+        );
+    };
+
+    // Initial state.
+    updateFilterButton();
+
+    // One Tooltip, with content obtained dynamically.
+    this._filterTooltip = new Tooltip({
+        connectId: this._grid.domNode,
+        selector: '.gfx-filter-button',
+        getContent: function(matchedNode) {
+            return matchedNode.getAttribute('data-tooltip')
+                || 'No Filter Applied';
+        }
+    });
+
+    // Watch for changes to the GridX FilterBar status.
+    this._filterStatusObserver = new MutationObserver(
+        updateFilterButton
+    );
+
+    this._filterStatusObserver.observe(
+        this._grid.domNode,
+        {
+            childList: true,
+            characterData: true,
+            subtree: true
+        }
+    );
+
+} else {
+    console.warn('GridX FilterButton was not found.');
+}
+
+```
+
+This uses the `getContent()` approach you suggested. The Dojo documentation confirms that a Tooltip can use a delegated selector and obtain its content dynamically from the matched node. [Dojo Tooltip documentation](https://dojotoolkit.org/reference-guide/1.10/dijit/Tooltip.html?utm_source=chatgpt.com).
+
+**One important qualification:** this code assumes that the existing GridX FilterBar button remains in the grid DOM, at least during initialization. It identifies that button rather than creating a second one. We will need to adjust the button lookup when we implement its actual relocation into the ActionBar.
+
+Also, the observer watches the GridX DOM, so it will continue to work if GridX replaces the status element rather than merely changing its text.
+
+### **2.3 Cleanup**
+
+One small but important addition: disconnect the observer when the grid is destroyed. Otherwise, recreating the grid could leave an observer attached to the old DOM.
+
+Add this to `destroyGrid()`, before destroying the grid:
+
+```
+
+if (this._filterStatusObserver) {
+    this._filterStatusObserver.disconnect();
+    this._filterStatusObserver = null;
+}
+
+if (this._filterTooltip) {
+    this._filterTooltip.destroyRecursive();
+    this._filterTooltip = null;
+}
+
+```
+
+The same cleanup should be included in `disconnectedCallback()`.
+
+## **3. One architectural point about moving the FilterButton**
+
+I would avoid creating a new FilterButton and separately reproducing the GridX filtering functionality.
+
+Instead, I recommend retaining the existing GridX FilterButton widget and relocating it into your ActionBar, preserving its existing click handler.
+
+That way:
+
+- GridX continues to own the filter dialog.
+- Your ActionBar owns the button's placement.
+- Your CSS owns its appearance.
+- The status message drives its selected state and tooltip.
+
+This keeps responsibilities nicely separated.
+
+## **4. Testing checklist**
+
+Once patched, I'd test the following:
+
+**Validation checklist**
+
+0/8
+
+Create/Edit/Delete and other ActionButtons have white backgrounds and borders.
+
+ActionButtons show the same subtle hover treatment as the FilterButton.
+
+FilterButton initially displays No Filter Applied.
+
+Applying a filter changes the tooltip to the GridX record-count message.
+
+FilterButton receives a dark-blue selected border when filtering is active.
+
+Clearing the filter restores the default tooltip and normal border.
+
+Keyboard focus and disabled states remain correct.
+
+Destroying and recreating the grid does not leave stale observers or tooltips.
+
+## **5. One thing I'd like to clarify before finalizing the FilterButton implementation**
+
+In your intended layout, will the FilterBar itself disappear completely, leaving just the FilterButton in the ActionBar, or will the FilterBar remain present but without its button?
+
+This distinction matters because it determines whether we can continue using `.gridxFilterBarStatus` as our source of information, or whether we should instead connect directly to GridX's filtering mechanism.
+
+My preference is to retain the status information internally even if the visible FilterBar disappears.
+
+**Overall:** I agree with your proposed design. I would make the ActionButtons a straightforward CSS correction, and implement the FilterButton as a small stateful component whose state is driven by GridX, not by its own independent filtering logic.
+
+= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
