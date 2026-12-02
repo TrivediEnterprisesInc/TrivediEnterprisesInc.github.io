@@ -156,3 +156,44 @@
         transition: none;
     }
 }
+
+
+/* ---------------------------------------------------------
+   GridX ActionBar buttons
+    //Added by MPT Dec02 2026; see log.txt for details
+   --------------------------------------------------------- */
+
+.claro .gfx-action-button .dijitButtonNode {
+    background: #ffffff;
+    background-image: none;
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-button-radius);
+    box-shadow: none;
+    color: var(--ui-button-text);
+}
+
+.claro .gfx-action-button.dijitButtonHover .dijitButtonNode {
+    background: var(--ui-color-surface-hover);
+    background-image: none;
+    border-color: var(--ui-color-border);
+}
+
+/* Filter button: persistent selected state */
+.claro .gfx-filter-button.is-filtered .dijitButtonNode {
+    background: #ffffff;
+    background-image: none;
+    border: 2px solid #173f73;
+    box-shadow: none;
+}
+
+.claro .gfx-filter-button.is-filtered.dijitButtonHover .dijitButtonNode {
+    background: var(--ui-color-surface-hover);
+    background-image: none;
+    border-color: #173f73;
+}
+
+//Added by MPT Dec02 2026; makes the ActionBar taller + white
+.claro .dijitToolbar {
+    background-color: #ffffff;
+    padding: 10px 0 10px 4px;
+}
