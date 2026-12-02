@@ -135,6 +135,7 @@
         'dojo/on',
         'dojo/_base/connect',
         'dojo/mouse',
+        'dojo/query!css2',  //Added Dec02 2026, see log.txt for details
         'gridx/tests/support/stores/ItemFileWriteStore',
         'gridx/allModules',
         'gridx/Grid',
@@ -179,7 +180,16 @@
 
       const toolbar = new Toolbar();
       const addButton = (label, iconClass, handler, disabled) => {
-        const b = new Button({ label, iconClass, onClick: handler, disabled: !!disabled });
+        const b = new Button({ 
+          label, 
+          iconClass, 
+          onClick: handler, 
+          disabled: !!disabled 
+        });
+        // Nxt line Added Dec02 2026, see log.txt for details
+        // Explicitly identify buttons in the ActionBar
+        b.domNode.classList.add('gfx-action-button');
+        
         toolbar.addChild(b);
         return b;
       };
@@ -231,6 +241,81 @@
       this._grid.persist.enabled = true;
       toolbar.startup();
       this._grid.startup();
+      //Added Dec02 2026, see log.txt for details
+
+      // ---------------------------------------------------------
+      // FilterButton state and dynamic tooltip
+      // ---------------------------------------------------------
+      
+      const filterButtonNode =
+          this._grid.domNode.querySelector(
+              '.gridxFilterBar .dijitButton'
+          );
+      
+      if (filterButtonNode) {
+      
+          filterButtonNode.classList.add('gfx-filter-button');
+      
+          const updateFilterButton = () => {
+              const statusNode =
+                  this._grid.domNode.querySelector(
+                      '.gridxFilterBarStatus'
+                  );
+      
+              const statusText = statusNode
+                  ? statusNode.textContent.trim()
+                  : 'No Filter Applied';
+      
+              const filtered =
+                  statusText !== '' &&
+                  !/No Filter Applied/i.test(statusText);
+      
+              // Save the current tooltip text on the button.
+              filterButtonNode.setAttribute(
+                  'data-tooltip',
+                  statusText || 'No Filter Applied'
+              );
+      
+              // Update persistent selected state.
+              filterButtonNode.classList.toggle(
+                  'is-filtered',
+                  filtered
+              );
+          };
+      
+          // Initial state.
+          updateFilterButton();
+      
+          // One Tooltip, with content obtained dynamically.
+          this._filterTooltip = new Tooltip({
+              connectId: this._grid.domNode,
+              selector: '.gfx-filter-button',
+              getContent: function(matchedNode) {
+                  return matchedNode.getAttribute('data-tooltip')
+                      || 'No Filter Applied';
+              }
+          });
+      
+          // Watch for changes to the GridX FilterBar status.
+          this._filterStatusObserver = new MutationObserver(
+              updateFilterButton
+          );
+      
+          this._filterStatusObserver.observe(
+              this._grid.domNode,
+              {
+                  childList: true,
+                  characterData: true,
+                  subtree: true
+              }
+          );
+      
+      } else {
+          console.warn('GridX FilterButton was not found.');
+      }
+
+
+      
       this._grid.domNode.style.width = '100%';
       this._grid.domNode.style.height = '100%';
 
@@ -256,6 +341,16 @@
     // Public lifecycle hooks are primarily for the external test harness.
     destroyGrid() {
       if (!this._grid) return;
+      
+      //Added Dec02 2026, see log.txt for details
+      if (this._filterStatusObserver) {
+          this._filterStatusObserver.disconnect();
+          this._filterStatusObserver = null;
+      }
+      if (this._filterTooltip) {
+          this._filterTooltip.destroyRecursive();
+          this._filterTooltip = null;
+      }
       try { this._grid.destroyRecursive ? this._grid.destroyRecursive() : this._grid.destroy(); }
       finally { this._grid = null; this._mount.replaceChildren(); }
     }
