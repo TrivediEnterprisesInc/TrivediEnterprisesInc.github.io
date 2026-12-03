@@ -192,8 +192,3 @@
     border-color: #173f73;
 }
 
-//Added by MPT Dec02 2026; makes the ActionBar taller + white
-.claro .dijitToolbar {
-    background-color: #ffffff;
-    padding: 10px 0 10px 4px;
-}
