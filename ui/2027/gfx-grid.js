@@ -210,7 +210,9 @@
       const qEdit = addButton('QEdit', 'gridxQEditIcon', editHandler, true);
       addButton('Delete', 'gridxDeleteIcon', () => this.dispatchEvent(new CustomEvent('gfx-delete', { detail: selectedRows(), bubbles: true })));
       addButton('Expand All', 'gridxExpandAllIcon', () => this._grid && this._grid.tree && this._grid.tree.expandAll());
-      addButton('Collapse All', 'gridxCollapseAllIcon', () => this._grid && this._grid.tree && this._grid.tree.collapseAll());
+      //addButton('Collapse All', 'gridxCollapseAllIcon', () => this._grid && this._grid.tree && this._grid.tree.collapseAll());
+      addButton('Collapse All', 'dijitIconFunction', () => this._grid && this._grid.tree && this._grid.tree.collapseAll());
+      
 
       const viewSelect = new Select({
         name: 'gfxDvSelect', style: 'width:100%;', intermediateChanges: true,
