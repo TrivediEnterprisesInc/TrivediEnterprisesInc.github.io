@@ -313,8 +313,8 @@
           );
 
         //Added MPT Dec04 2026 to move FilterBtn 2 ActionBtn ToolBar & hide FilterBar
-        toolbar.addChild(filterButtonNode);
-        this._grid.FilterBar.hide();
+        //toolbar.addChild(filterButtonNode);    //fails; we nd to add the wid not the domNode
+        //this._grid.filterBar.hide();
         
       } else {
           console.warn('GridX FilterButton was not found.');
