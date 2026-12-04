@@ -20,8 +20,9 @@ Extracted these changes to a separate file (could've appended to common but that
 
 .claro .dijitToolbar {
     border-bottom: 1px solid white;
-    background-color: #e5edf4;
     background-image: unset;
+    background-color: #ffffff;
+    padding: 10px 0 10px 4px;
 }
 
 .gridxTreeExpandoCell {
