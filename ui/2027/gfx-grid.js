@@ -132,6 +132,7 @@
         'dijit/form/Button',
         'dijit/form/Select',
         'dijit/Tooltip',
+        'dijit/registry',
         'dojo/on',
         'dojo/_base/connect',
         'dojo/mouse',
@@ -140,7 +141,7 @@
         'gridx/allModules',
         'gridx/Grid',
         'gfx/TreeNestedTestData'
-      ], (Deferred, Toolbar, Button, Select, Tooltip, on, connect, mouse, qry, storeFactory, modules, Grid, nestedDataSource) => {
+      ], (Deferred, Toolbar, Button, Select, Tooltip, registry, on, connect, mouse, qry, storeFactory, modules, Grid, nestedDataSource) => {
         if (this._destroyed) return;
         try {
           this._api = { Deferred, Toolbar, Button, Select, Tooltip, on, connect, mouse, storeFactory, modules, Grid, nestedDataSource };
