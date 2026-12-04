@@ -384,6 +384,19 @@ code > pre {
 }
 .ArrowIcon { background-position: -486px; }
 
+
+details[open] {
+  background-color: #fdf5e6; /* Old Lace */
+  padding: 12px;
+  border-radius: 4px;
+}
+/* Inner/Nested details section when open */
+details[open] details[open] {
+  background-color: #f5ebd6; /* A slightly darker, warm almond tone */
+  padding: 10px;
+  margin-top: 8px;
+}
+	
 </style>
 <script>
     function dP(debugMsg){
