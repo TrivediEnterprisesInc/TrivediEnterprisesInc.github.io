@@ -311,7 +311,11 @@
                   subtree: true
               }
           );
-      
+
+        //Added MPT Dec04 2026 to move FilterBtn 2 ActionBtn ToolBar & hide FilterBar
+        toolbar.addChild(filterButtonNode);
+        this._grid.FilterBar.hide();
+        
       } else {
           console.warn('GridX FilterButton was not found.');
       }
