@@ -1,4 +1,164 @@
 Updates to files in this dir apres Dec01 2026:
+
+= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
+Prompt Dec07_26: Various small tasks
+
+I am continuing prior conversations with you about a UI Redesign for my app.  This <a href='https://trivedienterprisesinc.github.io/ui/2026/index.html'>page</a> links to all the documents generated so far, they should provide all the context required.
+
+Recently we generated (together) the ButtonLab styling files which are applied to the latest test page (here: https://trivedienterprisesinc.github.io/ui/stable/)
+
+So far I'm very satisfied with our progress, but before attacking the next step I'd like to wrap up some minor issues with the current version
+
+(For all these updates you can just give me the code and tell me where it plugs in; I'll apply them.)
+
+1) Tooltips (styling, location)
+Two issues with the tooltips (see current version @ https://trivedienterprisesinc.github.io/ui/stable/ vs. old version @ https://trivedienterprisesinc.github.io/ui/2024/form/grid2026.html)  If useful, here's a snapshot comparing the two: https://i.ibb.co/CKS207C3/ttips.png
+
+There are two problems with the tooltips:
+(a) Styling: Apparently the new version is missing the dojo tooltip styling 
+(b) Location: I believe the tooltip ctor takes a parameter for location (Top/Bot/L/R) and will auto-display appropriate - ie if cursor @ rightmost screen border, will not show the Tooltip at right.  
+Currently for the grid we are filling the screen so the rowTooltips (AND the button Tooltips) should be positioned Top/Bottom _only_.  Could you write me up a fn that basically returns a TopBottomTtip e.g. fn TopBottomTtip(ttipTxt, ...) = return new Tooltip(params with Top/Bottom hard-baked)
+
+2) FilterBtn needs to move to the ActionBar
+Pls see the new stable version; I tried coding this manually but it throws and I've forgotton how to access a module if you have a pointer to the grid.
+The FilterBar module has a hide() function; so basically we nd to remove the Filter button from the filterBar, add it to the ActionBar; then call hide on the FilterBar.
+The rest of the new changes to the FilterButton work fine (the new tooltip)
+
+3) Custom Icons 
+I have custom icons (non-dojo; 20250531) working on another page using the css styling below: 
+.claro .dijitTreeExpandoClosed {
+	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/ExpandoIcon.png");
+	background-repeat:repeat;
+	background-position:0% 0%;
+    background-size: 16px 16px;
+}
+I believe the current stable CSS only has the image url; _not_ the other lines.  Before I modify I wanted to check if the size is correct for the ActionButtons.
+
+4) Finally, I notice that the grid (stable version) does NOT have vertical scrollbars.  Apparently the Oria demos also only show the scrollbars when VirtualScrolling is turned on.  Is that necessary?  ScrollBars seem basic; Do we nd to create custom ones here?
+
+Thx in advance for your help with these questions...
+
+------------------------------------------------------
+
+dijit.Tooltip.defaultPosition = ['above', 'below'];
+
+
+function TopBottomTtip(ttipTxt, connectId, extraParams) {
+    return new Tooltip(Object.assign({}, extraParams || {}, {
+        connectId: connectId,
+        label: ttipTxt,
+        position: ['above', 'below']
+    }));
+}
+
+
+.claro .dijitTooltipConnector {
+    background-image: url("https://trivedienterprisesinc.github.io/ui/2024/tooltipReverse.png");
+}
+
+.claro .dijitTooltipContainer {
+    background-image: none;
+    background-color: #000000;
+    color: #ffffff;
+}
+
+
+
+
+const addButton = (label, iconClass, handler, disabled) => {
+    const b = new Button({
+        label,
+        iconClass,
+        onClick: handler,
+        disabled: !!disabled
+    });
+
+    b.domNode.classList.add('gfx-action-button');
+
+    toolbar.addChild(b);
+    return b;
+};
+
+
+toolbar.startup();
+this._grid.startup();
+
+/* Move GridX's existing FilterButton into our ActionBar */
+
+const filterBar = this._grid.filterBar;
+
+if (filterBar && filterBar.btnFilter) {
+
+    const filterButton = filterBar.btnFilter;
+
+    // Give it the same visual treatment as the other buttons.
+    filterButton.domNode.classList.add(
+        'gfx-action-button',
+        'gfx-filter-button'
+    );
+
+    // The original click handler was delegated through
+    // FilterBar.onDomClick. Reconnect it after relocation.
+    filterButton.set('onClick', function() {
+        filterBar.showFilterDialog();
+    });
+
+    // Reparent the existing widget into the ActionBar.
+    toolbar.addChild(filterButton);
+
+    // Hide the remaining FilterBar.
+    filterBar.hide();
+
+} else {
+    console.warn('GridX FilterBar or FilterButton not available.');
+}
+
+
+
+
+.gridxCreateIcon, .gridxEditIcon, .gridxQEditIcon,
+.gridxExpandAllIcon, .gridxCollapseAllIcon,
+.gridxDeleteIcon, .gridxRTLIcon, .gridxLTRIcon {
+    background-repeat: repeat;
+    background-position: 0% 0%;
+    background-size: 16px 16px;
+}
+
+16 × 16 px is appropriate
+
+.gridxCreateIcon, .gridxEditIcon, .gridxQEditIcon,
+.gridxExpandAllIcon, .gridxCollapseAllIcon,
+.gridxDeleteIcon, .gridxRTLIcon, .gridxLTRIcon {
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 16px 16px;
+}
+
+modules.Tree,
+modules.Filter,
+modules.FilterBar,
+modules.Pagination,
+modules.PaginationBar,
+modules.ColumnResizer,
+modules.ExtendedSelectRow,
+modules.CellWidget,
+modules.Edit,
+modules.IndirectSelectColumn,
+modules.SingleSort,
+modules.VirtualVScroller,
+modules.Bar,
+modules.Persist
+
+
+No rows
+
+
+this.classList.add('gfx-grid-host');
+
+
+document.body.classList.add('claro');
+
+
 = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
 Prompt Dec01_26: ActionButtons
 
@@ -330,4 +490,3 @@ My preference is to retain the status information internally even if the visible
 
 **Overall:** I agree with your proposed design. I would make the ActionButtons a straightforward CSS correction, and implement the FilterButton as a small stateful component whose state is driven by GridX, not by its own independent filtering logic.
 
-= = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = 
