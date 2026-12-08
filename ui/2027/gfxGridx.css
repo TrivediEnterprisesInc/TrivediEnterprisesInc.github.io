@@ -167,9 +167,9 @@ Extracted these changes to a separate file (could've appended to common but that
 
 .gridxCreateIcon, .gridxEditIcon, .gridxQEditIcon, .gridxExpandAllIcon,
 .gridxCollapseAllIcon, .gridxDeleteIcon, .gridxRTLIcon, .gridxLTRIcon, .gridxTagIcon, .gridxTagAddIcon, .gridxTagFilterByIcon, .gridxTagRemoveIcon {
-	background-repeat:repeat;
-	background-position:0% 0%;
-        background-size: 16px 16px;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 16px 16px;
 }
 
 .gridxTagIcon{
@@ -239,16 +239,16 @@ Extracted these changes to a separate file (could've appended to common but that
 	background-position:0% 0%;
     background-size: 16px 16px;
 }
-/*      claro updates to reverse ttips       */
 
-        .claro .dijitTooltipConnector {
-          background-image: url("https://trivedienterprisesinc.github.io/ui/2024/tooltipReverse.png");
-        }
-        .claro .dijitTooltipContainer {
-          background-image: none;
-          background-color: #000000;
-          color: #ffffff;
-        }
+/*      claro updates to reverse ttips       */
+.claro .dijitTooltipConnector {
+  background-image: url("https://trivedienterprisesinc.github.io/ui/2024/tooltipReverse.png");
+}
+.claro .dijitTooltipContainer {
+  background-image: none;
+  background-color: #000000;
+  color: #ffffff;
+}
 
 /*Change to fix the icons' vertical-align; flex won't work on IE8
   Note: Alignment was off even for the dojo icons... */
