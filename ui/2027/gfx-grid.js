@@ -313,10 +313,12 @@
               }
           );
 
+/*
         //Added MPT Dec04 2026 to move FilterBtn 2 ActionBtn ToolBar & hide FilterBar
         var fWidget = registry.byId((filterButtonNode).id)
         toolbar.addChild(fWidget);    //fails; we nd to add the wid not the domNode
         this._grid.filterBar.hide();
+*/
         
       } else {
           console.warn('GridX FilterButton was not found.');
@@ -328,6 +330,8 @@
       this._grid.domNode.style.height = '100%';
 
       connect.connect(this._grid.select.row, 'onSelectionChange', selected => qEdit.set('disabled', selected.length < 2));
+      //Default for rowTtips + btns; reset if necc. l8r
+      Tooltip.defaultPosition = ['above', 'below'];
       connect.connect(this._grid, 'onRowMouseOver', e => {
         store.fetchItemByIdentity({ identity: e.rowId, onItem: item => {
           if (!item) return;
