@@ -101,6 +101,7 @@
       this._started = true;
       this._destroyed = false;
       this.classList.add('gfx-grid-host');
+      document.body.classList.add('claro');
       this.innerHTML = '<div class="gfx-grid-root"><div class="gfx-grid-theme claro"><div class="gfx-grid-mount" role="region" aria-label="Data grid"></div></div><div class="gfx-grid-status" aria-live="polite">Loading grid…</div></div>';
       this._mount = this.querySelector('.gfx-grid-mount');
       this._status = this.querySelector('.gfx-grid-status');
@@ -190,7 +191,6 @@
         // Nxt line Added Dec02 2026, see log.txt for details
         // Explicitly identify buttons in the ActionBar
         b.domNode.classList.add('gfx-action-button');
-        
         toolbar.addChild(b);
         return b;
       };
@@ -319,6 +319,33 @@
         toolbar.addChild(fWidget);    //fails; we nd to add the wid not the domNode
         this._grid.filterBar.hide();
 */
+        /* Move GridX's existing FilterButton into our ActionBar */
+        const filterBar = this._grid.filterBar;
+        if (filterBar && filterBar.btnFilter) {
+            const filterButton = filterBar.btnFilter;
+        
+            // Give it the same visual treatment as the other buttons.
+            filterButton.domNode.classList.add(
+                'gfx-action-button',
+                'gfx-filter-button'
+            );
+        
+            // The original click handler was delegated through
+            // FilterBar.onDomClick. Reconnect it after relocation.
+            filterButton.set('onClick', function() {
+                filterBar.showFilterDialog();
+            });
+        
+            // Reparent the existing widget into the ActionBar.
+            toolbar.addChild(filterButton);
+        
+            // Hide the remaining FilterBar.
+            filterBar.hide();
+        } else {
+            console.warn('GridX FilterBar or FilterButton not available.');
+        }
+
+
         
       } else {
           console.warn('GridX FilterButton was not found.');
