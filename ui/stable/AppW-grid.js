@@ -1,14 +1,14 @@
 
 /*
- * gfx-grid custom element — first integration prototype.
+ * AppW-grid custom element — first integration prototype.
  * Dojo/GridX are loaded by this component; the host page need not load them.
  * Light DOM is intentional: Dojo popups/dialogs and legacy widgets expect
- * document-level DOM. Theme CSS is global; gfx-specific rules are scoped.
+ * document-level DOM. Theme CSS is global; AppW-specific rules are scoped.
  */
 (function () {
   'use strict';
 
-  if (customElements.get('gfx-grid')) return;
+  if (customElements.get('AppW-grid')) return;
 
   const DEFAULTS = {
     dojoUrl: 'https://oria.github.io/gridx/build/dojo/dojo.js',
@@ -38,14 +38,14 @@
   function loadCss(buildRoot, assetBase) {
     if (cssPromise) return cssPromise;
     cssPromise = Promise.all([
-      addStylesheet(assetBase + '/stable/ui-button-tokens.css'),
+      addStylesheet('AppW-tokens.css'),
       addStylesheet(buildRoot + '/dojo/resources/dojo.css'),
       addStylesheet(buildRoot + '/dijit/themes/claro/claro.css'),
       addStylesheet(buildRoot + '/dijit/themes/claro/document.css'),
       addStylesheet(buildRoot + '/gridx/resources/claro/Gridx.css'),
-      addStylesheet(assetBase + '/stable/gfx-grid.css'),
-      addStylesheet(assetBase + '/stable/gfxGridx.css'),
-      addStylesheet(assetBase + '/stable/ui-button.css'),
+      addStylesheet('AppW-grid.css'),
+      addStylesheet('AppWGridx.css'),
+      addStylesheet('AppW-components.css'),
     ]);
     return cssPromise;
   }
@@ -67,7 +67,7 @@
         { name: 'dijit', location: buildRoot + '/dijit' },
         { name: 'dojox', location: buildRoot + '/dojox' },
         { name: 'gridx', location: buildRoot + '/gridx' },
-        { name: 'gfx', location: assetBase + '/data' }
+        { name: 'AppW', location: 'https://trivedienterprisesinc.github.io/ui/data' }
       ]
     };
 
@@ -85,7 +85,7 @@
     return runtimePromise;
   }
 
-  class GfxGrid extends HTMLElement {
+  class AppWGrid extends HTMLElement {
     constructor() {
       super();
       this._grid = null;
@@ -100,10 +100,11 @@
       if (this._started && !this._destroyed) return;
       this._started = true;
       this._destroyed = false;
-      this.classList.add('gfx-grid-host');
-      this.innerHTML = '<div class="gfx-grid-root"><div class="gfx-grid-theme claro"><div class="gfx-grid-mount" role="region" aria-label="Data grid"></div></div><div class="gfx-grid-status" aria-live="polite">Loading grid…</div></div>';
-      this._mount = this.querySelector('.gfx-grid-mount');
-      this._status = this.querySelector('.gfx-grid-status');
+      this.classList.add('AppW-grid-host');
+      document.body.classList.add('claro');
+      this.innerHTML = '<div class="AppW-grid-root"><div class="AppW-grid-theme claro"><div class="AppW-grid-mount" role="region" aria-label="Data grid"></div></div><div class="AppW-grid-status" aria-live="polite">Loading grid…</div></div>';
+      this._mount = this.querySelector('.AppW-grid-mount');
+      this._status = this.querySelector('.AppW-grid-status');
       this._observeSize();
       this._boot().catch(err => this._showError(err));
     }
@@ -113,7 +114,7 @@
       if (this._observer) this._observer.disconnect();
       if (this._grid && !this._grid._destroyed) {
         try { this._grid.destroyRecursive ? this._grid.destroyRecursive() : this._grid.destroy(); }
-        catch (e) { console.warn('gfx-grid cleanup:', e); }
+        catch (e) { console.warn('AppW-grid cleanup:', e); }
       }
       this._grid = null;
     }
@@ -132,6 +133,7 @@
         'dijit/form/Button',
         'dijit/form/Select',
         'dijit/Tooltip',
+        "dijit/Menu", "dijit/MenuItem", "dijit/form/ComboButton",
         'dojo/on',
         'dojo/_base/connect',
         'dojo/mouse',
@@ -139,11 +141,11 @@
         'gridx/tests/support/stores/ItemFileWriteStore',
         'gridx/allModules',
         'gridx/Grid',
-        'gfx/TreeNestedTestData'
-      ], (Deferred, Toolbar, Button, Select, Tooltip, on, connect, mouse, qry, storeFactory, modules, Grid, nestedDataSource) => {
+        'AppW/TreeNestedTestData'
+      ], (Deferred, Toolbar, Button, Select, Tooltip, Menu, MenuItem, ComboButton, on, connect, mouse, qry, storeFactory, modules, Grid, nestedDataSource) => {
         if (this._destroyed) return;
         try {
-          this._api = { Deferred, Toolbar, Button, Select, Tooltip, on, connect, mouse, storeFactory, modules, Grid, nestedDataSource };
+          this._api = { Deferred, Toolbar, Button, Select, Tooltip, Menu, MenuItem, ComboButton, on, connect, mouse, storeFactory, modules, Grid, nestedDataSource };
           this._createGrid(this._api);
         } catch (err) {
           this._showError(err);
@@ -152,7 +154,7 @@
     }
 
     _createGrid(api) {
-      const { Deferred, Toolbar, Button, Select, Tooltip, on, connect, mouse, storeFactory, modules, Grid, nestedDataSource } = api;
+      const { Deferred, Toolbar, Button, Select, Tooltip, Menu, MenuItem, ComboButton, on, connect, mouse, storeFactory, modules, Grid, nestedDataSource } = api;
       const store = storeFactory({ dataSource: nestedDataSource, maxLevel: 4, maxChildrenCount: 10 });
       store.hasChildren = (id, item) => item && store.getValues(item, 'children').length;
       store.getChildren = item => {
@@ -171,7 +173,7 @@
         { id: 'hasPriorVersions', name: 'hasPriorVersions', field: 'hasPriorVersions', width: 'auto' }
       ];
 
-      const gfxModules = [
+      const AppWModules = [
         modules.Tree, modules.Filter, modules.FilterBar, modules.Pagination,
         modules.PaginationBar, modules.ColumnResizer, modules.ExtendedSelectRow,
         modules.CellWidget, modules.Edit, modules.IndirectSelectColumn,
@@ -188,8 +190,7 @@
         });
         // Nxt line Added Dec02 2026, see log.txt for details
         // Explicitly identify buttons in the ActionBar
-        b.domNode.classList.add('gfx-action-button');
-        
+        b.domNode.classList.add('AppW-action-button');
         toolbar.addChild(b);
         return b;
       };
@@ -202,20 +203,19 @@
           return;
         }
         store.fetchItemByIdentity({ identity: selected[0], onItem: item => {
-          if (item) this.dispatchEvent(new CustomEvent('gfx-edit', { detail: item, bubbles: true }));
+          if (item) this.dispatchEvent(new CustomEvent('AppW-edit', { detail: item, bubbles: true }));
         }});
       };
-      addButton('Create', 'gridxCreateIcon', () => this.dispatchEvent(new CustomEvent('gfx-create', { bubbles: true })));
+      addButton('Create', 'gridxCreateIcon', () => this.dispatchEvent(new CustomEvent('AppW-create', { bubbles: true })));
       addButton('Edit', 'gridxEditIcon', editHandler);
       const qEdit = addButton('QEdit', 'gridxQEditIcon', editHandler, true);
-      addButton('Delete', 'gridxDeleteIcon', () => this.dispatchEvent(new CustomEvent('gfx-delete', { detail: selectedRows(), bubbles: true })));
+      addButton('Delete', 'gridxDeleteIcon', () => this.dispatchEvent(new CustomEvent('AppW-delete', { detail: selectedRows(), bubbles: true })));
       addButton('Expand All', 'gridxExpandAllIcon', () => this._grid && this._grid.tree && this._grid.tree.expandAll());
-      //addButton('Collapse All', 'gridxCollapseAllIcon', () => this._grid && this._grid.tree && this._grid.tree.collapseAll());
-      addButton('Collapse All', 'dijitIconFunction', () => this._grid && this._grid.tree && this._grid.tree.collapseAll());
-      
+      addButton('Collapse All', 'gridxCollapseAllIcon', () => this._grid && this._grid.tree && this._grid.tree.collapseAll());
+     
 
       const viewSelect = new Select({
-        name: 'gfxDvSelect', style: 'width:100%;', intermediateChanges: true,
+        name: 'AppWDvSelect', style: 'width:100%;', intermediateChanges: true,
         options: [
           { label: 'By Project\\Module', value: 'Tennessee' },
           { label: 'By Module\\SubModule', value: 'Virginia', selected: true },
@@ -223,7 +223,7 @@
           { label: 'By Very Long Title Indeed to test autoWidth', value: 'Floridaa' },
           { label: 'By Quadrant', value: 'Florida' }
         ],
-        onChange: value => this.dispatchEvent(new CustomEvent('gfx-view-change', { detail: value, bubbles: true }))
+        onChange: value => this.dispatchEvent(new CustomEvent('AppW-view-change', { detail: value, bubbles: true }))
       });
 
       this._grid = new Grid({
@@ -234,8 +234,13 @@
         autoWidth: false,
         autoHeight: false,
         treeNested: true,
-        paginationBarSizes: [1, 2, 0],
-        modules: gfxModules,
+		//self defined size handler
+        sizeHandler: function() {
+          console.log("in size handler");
+          return 123;
+        },
+        paginationBarMessage: "${2} to ${3} of ${0} items ${1} items selected",
+        modules: AppWModules,
         barTop: [[viewSelect], [toolbar]],
         style: 'width:100%;height:100%;'
       });
@@ -291,7 +296,7 @@
           // One Tooltip, with content obtained dynamically.
           this._filterTooltip = new Tooltip({
               connectId: this._grid.domNode,
-              selector: '.gfx-filter-button',
+              selector: '.AppW-filter-button',
               getContent: function(matchedNode) {
                   return matchedNode.getAttribute('data-tooltip')
                       || 'No Filter Applied';
@@ -311,7 +316,64 @@
                   subtree: true
               }
           );
-      
+
+        /* Move GridX's existing FilterButton into our ActionBar */
+        const filterBar = this._grid.filterBar;
+        if (filterBar && filterBar.btnFilter) {
+            const filterButton = filterBar.btnFilter;
+        
+            // Give it the same visual treatment as the other buttons.
+            filterButton.domNode.classList.add(
+                'AppW-action-button',
+                'AppW-filter-button'
+            );
+            filterButton.set('iconClass', 'gridxFilterIcon');
+            // The original click handler was delegated through
+            // FilterBar.onDomClick. Reconnect it after relocation.
+            filterButton.set('onClick', function() {
+                filterBar.showFilterDialog();
+            });
+        
+            // Reparent the existing widget into the ActionBar.
+            toolbar.addChild(filterButton);
+        
+            // Hide the remaining FilterBar.
+            filterBar.hide();
+        } else {
+            console.warn('GridX FilterBar or FilterButton not available.');
+        }
+
+      //Add Tag ComboBtn + associated dropDown
+      var tagMenu = new Menu({ style: "display: none;"});
+      var AddTagMenuItem = new MenuItem({
+          label: "Add",
+          iconClass: "gridxTagAddIcon",
+          onClick: function(){ alert('tibbie: AddTag'); }
+      });
+      tagMenu.addChild(AddTagMenuItem);
+      var FilterTagMenuItem = new MenuItem({
+          label: "FilterBy",
+          iconClass: "gridxTagFilterByIcon",
+          onClick: function(){ alert('tibbie: FilterByTag'); }
+      });
+      tagMenu.addChild(FilterTagMenuItem);
+      var RemoveTagMenuItem = new MenuItem({
+          label: "Remove",
+          iconClass: "gridxTagRemoveIcon",
+          onClick: function(){ alert('tibbie: RemoveTag'); }
+      });
+      tagMenu.addChild(RemoveTagMenuItem);
+      tagMenu.startup();
+
+      var TagButton = new ComboButton({
+          label: "Tags",
+          iconClass: "gridxTagIcon",
+          dropDown: tagMenu
+      });
+      toolbar.addChild(TagButton)
+      TagButton.startup();
+
+        
       } else {
           console.warn('GridX FilterButton was not found.');
       }
@@ -322,6 +384,8 @@
       this._grid.domNode.style.height = '100%';
 
       connect.connect(this._grid.select.row, 'onSelectionChange', selected => qEdit.set('disabled', selected.length < 2));
+      //Default for rowTtips + btns; reset if necc. l8r
+      Tooltip.defaultPosition = ['above', 'below'];
       connect.connect(this._grid, 'onRowMouseOver', e => {
         store.fetchItemByIdentity({ identity: e.rowId, onItem: item => {
           if (!item) return;
@@ -337,7 +401,7 @@
 
       this._status.hidden = true;
       this._scheduleResize();
-      this.dispatchEvent(new CustomEvent('gfx-ready', { bubbles: true }));
+      this.dispatchEvent(new CustomEvent('AppW-ready', { bubbles: true }));
     }
 
     // Public lifecycle hooks are primarily for the external test harness.
@@ -385,15 +449,15 @@
     }
 
     _showError(err) {
-      console.error('[gfx-grid]', err);
+      console.error('[AppW-grid]', err);
       if (this._status) {
         this._status.hidden = false;
         this._status.textContent = 'Grid could not be loaded: ' + (err && err.message || err);
         this._status.classList.add('is-error');
       }
-      this.dispatchEvent(new CustomEvent('gfx-error', { detail: err, bubbles: true }));
+      this.dispatchEvent(new CustomEvent('AppW-error', { detail: err, bubbles: true }));
     }
   }
 
-  customElements.define('gfx-grid', GfxGrid);
+  customElements.define('appw-grid', AppWGrid);
 })();
