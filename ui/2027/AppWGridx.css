@@ -166,12 +166,16 @@ Extracted these changes to a separate file (could've appended to common but that
 /* gridx tb icons */
 
 .gridxCreateIcon, .gridxEditIcon, .gridxQEditIcon, .gridxExpandAllIcon,
-.gridxCollapseAllIcon, .gridxDeleteIcon, .gridxRTLIcon, .gridxLTRIcon, .gridxTagIcon, .gridxTagAddIcon, .gridxTagFilterByIcon, .gridxTagRemoveIcon {
-    background-repeat: no-repeat;
-    background-position: center center;
+.gridxCollapseAllIcon, .gridxDeleteIcon, .gridxRTLIcon, .gridxLTRIcon, .gridxFilterIcon, .gridxTagIcon, .gridxTagAddIcon, .gridxTagFilterByIcon, .gridxTagRemoveIcon {
     background-size: 16px 16px;
+    background-repeat: no-repeat;
+    width: 16px;
+    height: 16px;
 }
 
+.gridxFilterIcon{
+	background-image:url("https://trivedienterprisesinc.github.io/ui/2024/filter_list.png");
+}
 .gridxTagIcon{
 	background-image:url("https://trivedienterprisesinc.github.io/img/label.png");
 }
@@ -209,10 +213,10 @@ Extracted these changes to a separate file (could've appended to common but that
 	background-image:url("https://trivedienterprisesinc.github.io/img/format_textdirection_l_to_r.png");
 }
 
-/*    *     *     end Gridx styling updates 4 gfx     *    *     *     /
+/*    *     *     end Gridx styling updates 4 AppW     *    *     *     /
 
 
-/* Begin earlier gridx updates (expandos/ttips) from gfx.wwwroot.gfx.gfxBase.css */
+/* Begin earlier gridx updates (expandos/ttips) from AppW.wwwroot.AppW.AppWBase.css */
 
 /*      Gridx updates to repl expandoIcon       */
 .gridxTreeExpandoIcon{
@@ -263,7 +267,7 @@ Extracted these changes to a separate file (could've appended to common but that
     'opsz' 24
 }
 
-/* End earlier gridx updates (expandos/ttips) from gfx.wwwroot.gfx.gfxBase.css */
+/* End earlier gridx updates (expandos/ttips) from AppW.wwwroot.AppW.AppWBase.css */
 
 /*BEGIN CheckBox+RadioButton updates Sep_05_24
 orig: 
